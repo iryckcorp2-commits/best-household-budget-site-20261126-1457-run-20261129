@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeBudget — Household Budget Planner</title>
+<style>
+  :root{
+    --green:#1a5c3f; --green-dark:#123f2c; --green-soft:#e7f2ec;
+    --amber:#e8a33d; --amber-soft:#fdf3df; --red:#c0392b; --red-soft:#fdecea;
+    --ink:#22302a; --muted:#5c6b64; --line:#dfe7e1; --card:#ffffff; --bg:#faf7f2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:var(--green);color:#fff;padding:28px 20px 22px}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 18px}
+  header h1{margin:0;font-size:30px;letter-spacing:-.5px}
+  header p{margin:6px 0 0;opacity:.92;max-width:720px}
+  nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;flex-wrap:wrap;padding:8px 18px}
+  nav a{color:var(--green);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;font-size:15px}
+  nav a:hover{background:var(--green-soft)}
+  main .wrap{padding-top:22px;padding-bottom:40px}
+  section{margin-bottom:34px}
+  h2{font-size:23px;margin:0 0 6px;color:var(--green-dark)}
+  .lede{color:var(--muted);margin:0 0 16px;max-width:760px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .card .big{font-size:30px;font-weight:800;margin:4px 0 2px}
+  .card .sub{font-size:13.5px;color:var(--muted)}
+  .card.good .big{color:var(--green)}
+  .card.warn .big{color:var(--amber)}
+  .card.bad .big{color:var(--red)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+  .panel h3{margin:0 0 10px;font-size:18px;color:var(--green-dark)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  input[type=number],input[type=text]{width:110px;padding:7px 9px;border:1px solid #c9d4cd;border-radius:8px;font-size:15px;font-family:inherit}
+  input[type=number]{text-align:right}
+  input:focus{outline:2px solid var(--green);outline-offset:1px}
+  .totals td{font-weight:800;background:var(--green-soft)}
+  .bar{height:12px;background:#edf1ee;border-radius:99px;overflow:hidden;min-width:120px}
+  .bar > i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .bar > i.over{background:var(--red)}
+  .btn{display:inline-block;border:0;border-radius:9px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+  .btn:hover{background:var(--green-dark)}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .note{font-size:13.5px;color:var(--muted);background:var(--amber-soft);border:1px solid #f0d9a8;border-radius:10px;padding:10px 14px}
+  .note b{color:var(--ink)}
+  .donut-wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .legend{list-style:none;margin:0;padding:0;font-size:15px}
+  .legend li{margin:6px 0}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  .goal{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .goal .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+  .goal .meta{font-size:14px;color:var(--muted);margin:6px 0 10px}
+  .goal label{font-size:13.5px;color:var(--muted);margin-right:14px}
+  .goal input{width:100px}
+  .checklist{list-style:none;margin:0;padding:0}
+  .checklist li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .checklist li:last-child{border-bottom:0}
+  .checklist b{float:right;color:var(--green)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:99px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}
+  .tabs button.active{background:var(--green);color:#fff}
+  footer{border-top:1px solid var(--line);padding:20px;color:var(--muted);font-size:13.5px}
+  @media (max-width:760px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    header h1{font-size:25px}
+    input[type=number]{width:96px}
+    th.hide-m,td.hide-m{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>HomeBudget — Household Budget Planner</h1>
+    <p>Plan your month, track every dollar, and watch your savings grow. One file, no sign-up, no network — your numbers stay in your browser.</p>
+  </div>
+</header>
+<nav>
+  <div class="wrap">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#planner">Budget Planner</a>
+    <a href="#spending">Spending</a>
+    <a href="#goals">Savings Goals</a>
+    <a href="#guide">Guide</a>
+  </div>
+</nav>
+<main>
+<div class="wrap">
+
+<section id="dashboard">
+  <h2>Dashboard</h2>
+  <p class="lede">Your month at a glance. The example below is a realistic sample household — change any number in the planner and this page updates instantly.</p>
+  <div class="cards">
+    <div class="card"><div class="label">Take-home pay</div><div class="big" id="dIncome">$5,200</div><div class="sub">per month, after tax</div></div>
+    <div class="card"><div class="label">Planned spending</div><div class="big" id="dSpend">$4,135</div><div class="sub" id="dSpendPct">79.5% of income</div></div>
+    <div class="card good"><div class="label">Left to save</div><div class="big" id="dSave">$1,065</div><div class="sub" id="dSaveRate">20.5% savings rate</div></div>
+    <div class="card" id="dHealthCard"><div class="label">Budget health</div><div class="big" id="dHealth">On track</div><div class="sub" id="dHealthSub">Needs 65% · Wants 10% · Save 24%</div></div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="panel">
+    <h3>Where the money goes — the 50/30/20 rule</h3>
+    <div class="donut-wrap">
+      <svg id="donut" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Donut chart of needs, wants and savings"></svg>
+      <ul class="legend">
+        <li><span class="swatch" style="background:#1a5c3f"></span><b>Needs</b> — <span id="lgNeeds">$3,400 · 65%</span> <span style="color:var(--muted)">(target 50%)</span></li>
+        <li><span class="swatch" style="background:#e8a33d"></span><b>Wants</b> — <span id="lgWants">$535 · 10%</span> <span style="color:var(--muted)">(target 30%)</span></li>
+        <li><span class="swatch" style="background:#7fb069"></span><b>Savings &amp; debt</b> — <span id="lgSave">$1,265 · 24%</span> <span style="color:var(--muted)">(target 20%)</span></li>
+      </ul>
+    </div>
+    <p class="note" style="margin-top:14px"><b>Reading this:</b> this sample household spends 65% on needs — above the 50% target, which is common when housing is expensive. It still saves 24% because wants are kept low. If your needs are over 50%, the guide below shows the levers that actually move the number.</p>
+  </div>
+</section>
+
+<section id="planner">
+  <h2>Budget Planner</h2>
+  <p class="lede">Edit any planned or actual amount. Totals, the dashboard and the charts update as you type. Amounts are monthly, in US dollars.</p>
+  <div class="panel">
+    <h3>Income</h3>
+    <table>
+      <tr><th>Source</th><th class="num">Amount / month</th></tr>
+      <tr><td>Take-home pay (after tax)</td><td class="num">$ <input type="number" id="inIncome" value="5200" min="0" step="10"></td></tr>
+      <tr class="totals"><td>Total income</td><td class="num" id="tIncome">$5,200</td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h3>Expenses — planned vs actual</h3>
+    <table id="expTable">
+      <thead><tr><th>Category</th><th>Group</th><th class="num">Planned</th><th class="num">Actual</th><th class="num hide-m">Remaining</th><th class="hide-m">Used</th></tr></thead>
+      <tbody id="expBody"></tbody>
+      <tfoot>
+        <tr class="totals"><td>Total expenses</td><td></td><td class="num" id="tPlan">$0</td><td class="num" id="tActual">$0</td><td class="num hide-m" id="tRemain">$0</td><td class="hide-m"></td></tr>
+        <tr class="totals"><td>Left to save (income − actual)</td><td></td><td class="num" id="tLeftPlan">$0</td><td class="num" id="tLeft">$0</td><td class="hide-m" colspan="2"></td></tr>
+      </tfoot>
+    </table>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnAddCat" type="button">+ Add a category</button>
+      <button class="btn ghost" id="btnReset" type="button">Reset to example</button>
+      <button class="btn ghost" id="btnClear" type="button">Clear all amounts</button>
+      <button class="btn" id="btnPrint" type="button">Print / save as PDF</button>
+    </div>
+    <div id="addCatForm" style="display:none;margin-top:14px">
+      <input type="text" id="newCatName" placeholder="Category name" style="width:200px" maxlength="30">
+      <select id="newCatGroup" style="padding:8px;border:1px solid #c9d4cd;border-radius:8px;font-size:15px">
+        <option value="needs">Needs</option><option value="wants">Wants</option><option value="savings">Savings &amp; debt</option>
+      </select>
+      $ <input type="number" id="newCatAmt" value="50" min="0" step="5">
+      <button class="btn" id="btnAddConfirm" type="button">Add</button>
+    </div>
+  </div>
+  <p class="note"><b>Example figures:</b> every amount above is a realistic example for a two-adult household, not your data. Replace them with your own — the planner saves your edits in this browser (local storage) so they are still here next time you open the file.</p>
+</section>
+
+<section id="spending">
+  <h2>Spending</h2>
+  <p class="lede">See which categories take the most, and how the last six months compare. The six-month history is example data, clearly marked.</p>
+  <div class="panel">
+    <h3>Biggest categories (planned)</h3>
+    <div id="bars"></div>
+  </div>
+  <div class="panel">
+    <h3>Last 6 months — spending vs savings (example data)</h3>
+    <div class="tabs" id="trendTabs">
+      <button type="button" class="active" data-view="spend">Spending</button>
+      <button type="button" data-view="save">Savings</button>
+    </div>
+    <svg id="trend" width="100%" height="220" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Bar chart of the last six months"></svg>
+    <p style="font-size:13.5px;color:var(--muted);margin:10px 0 0">Example history: Jun–Nov 2026. Spending $4,280 / $4,050 / $4,310 / $3,980 / $4,135 / $4,020 · Savings $920 / $1,150 / $890 / $1,220 / $1,065 / $1,180. Replace with your own months in the planner and the trend follows your actuals.</p>
+  </div>
+</section>
+
+<section id="goals">
+  <h2>Savings Goals</h2>
+  <p class="lede">Name the goal, set the target, and the planner tells you how many months it takes at your current monthly contribution. Edit any figure.</p>
+  <div id="goalList"></div>
+  <div class="btnrow"><button class="btn ghost" id="btnAddGoal" type="button">+ Add a goal</button></div>
+  <div id="addGoalForm" style="display:none;margin-top:14px">
+    <input type="text" id="newGoalName" placeholder="Goal name" style="width:200px" maxlength="30">
+    Target $ <input type="number" id="newGoalTarget" value="1000" min="1" step="50">
+    Saved $ <input type="number" id="newGoalSaved" value="0" min="0" step="50">
+    / month $ <input type="number" id="newGoalMonthly" value="100" min="0" step="10">
+    <button class="btn" id="btnGoalConfirm" type="button">Add goal</button>
+  </div>
+</section>
+
+<section id="guide">
+  <h2>Guide — make the budget stick</h2>
+  <p class="lede">No magic, no invented statistics — just the rules that work for most households, and the order to try them in.</p>
+  <div class="grid2">
+    <div class="panel">
+      <h3>The 50/30/20 rule</h3>
+      <p>Split take-home pay into three buckets: <b>50% needs</b> (housing, utilities, groceries, transport, insurance, minimum debt payments), <b>30% wants</b> (dining out, streaming, holidays, hobbies) and <b>20% savings and extra debt payments</b>. Treat the percentages as a compass, not a pass/fail test — in expensive cities needs often run 60–65%, and the fix is usually to shrink wants first, then renegotiate the biggest need (housing or transport), not to cut groceries to zero.</p>
+      <p>Start by saving <b>before</b> you spend: move the savings amount to a separate account on payday. A budget that depends on willpower at the end of the month rarely survives the month.</p>
+    </div>
+    <div class="panel">
+      <h3>Where to cut first (typical monthly savings)</h3>
+      <ul class="checklist">
+        <li><label><input type="checkbox" class="cut" data-amt="120"> Cancel unused subscriptions &amp; trim streaming</label><b>~$120</b></li>
+        <li><label><input type="checkbox" class="cut" data-amt="160"> Cook 4 extra meals at home a week</label><b>~$160</b></li>
+        <li><label><input type="checkbox" class="cut" data-amt="90"> Shop groceries with a list, once a week</label><b>~$90</b></li>
+        <li><label><input type="checkbox" class="cut" data-amt="70"> Review insurance &amp; phone plan yearly</label><b>~$70</b></li>
+        <li><label><input type="checkbox" class="cut" data-amt="60"> One car-free day a week (fuel + wear)</label><b>~$60</b></li>
+      </ul>
+      <p style="margin:12px 0 0"><b>Ticked savings: <span id="cutTotal">$0</span>/month.</b> Estimates for a typical household — your numbers will differ. Tick a box and the total updates.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Five habits that keep a budget alive</h3>
+    <ol style="margin:0;padding-left:22px">
+      <li><b>Pay yourself first.</b> Automate the savings transfer for payday.</li>
+      <li><b>One weekly check-in, 10 minutes.</b> Enter actual spending every Sunday; a monthly review is too late to fix anything.</li>
+      <li><b>Keep a small “fun” budget.</b> A plan with zero wants fails in week two. Protect a modest wants amount on purpose.</li>
+      <li><b>Build the emergency fund first.</b> One month of expenses, then three, then six — before investing for anything else.</li>
+      <li><b>Review the big three yearly.</b> Housing, transport and insurance are where most money is; a single renegotiation beats a year of skipping coffee.</li>
+    </ol>
+  </div>
+  <p class="note"><b>About the numbers on this page:</b> all figures are a realistic example for one sample household, shown so the tools work out of the box. They are not official statistics and not your data — replace them with your own. This site makes no network requests and sends nothing anywhere.</p>
+</section>
+
+</div>
+</main>
+<footer>
+  <div class="wrap">HomeBudget — a single-file household budget planner. Works offline in any modern browser, desktop or phone. Built 29 November 2026.</div>
+</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var money=function(n){return "$"+Math.round(n).toLocaleString("en-US")};
+var pct=function(n){return (Math.round(n*10)/10)+"%"};
+
+var DEFAULT_CATS=[
+  {name:"Housing (rent / mortgage)",group:"needs",plan:1650,actual:1650},
+  {name:"Utilities (power, water, gas, internet)",group:"needs",plan:280,actual:265},
+  {name:"Groceries",group:"needs",plan:620,actual:598},
+  {name:"Transport (fuel / transit / car)",group:"needs",plan:380,actual:402},
+  {name:"Insurance (home, auto, health)",group:"needs",plan:320,actual:320},
+  {name:"Healthcare",group:"needs",plan:150,actual:95},
+  {name:"Dining out",group:"wants",plan:180,actual:210},
+  {name:"Entertainment",group:"wants",plan:120,actual:88},
+  {name:"Subscriptions",group:"wants",plan:45,actual:45},
+  {name:"Clothing",group:"wants",plan:80,actual:60},
+  {name:"Personal & household",group:"wants",plan:110,actual:104},
+  {name:"Debt payments (above minimum)",group:"savings",plan:200,actual:200}
+];
+var DEFAULT_GOALS=[
+  {name:"Emergency fund",target:10000,saved:4200,monthly:400},
+  {name:"Family holiday",target:2400,saved:900,monthly:150},
+  {name:"New car deposit",target:6000,saved:1800,monthly:200}
+];
+var TREND={months:["Jun","Jul","Aug","Sep","Oct","Nov"],spend:[4280,4050,4310,3980,4135,4020],save:[920,1150,890,1220,1065,1180]};
+
+var state={income:5200,cats:JSON.parse(JSON.stringify(DEFAULT_CATS)),goals:JSON.parse(JSON.stringify(DEFAULT_GOALS))};
+try{
+  var saved=localStorage.getItem("homebudget-v1");
+  if(saved){var s=JSON.parse(saved); if(s&&s.cats&&s.cats.length){state=s;}}
+}catch(e){}
+function persist(){try{localStorage.setItem("homebudget-v1",JSON.stringify(state));}catch(e){}}
+
+function groupOf(c){return c.group}
+function sums(){
+  var plan=0,actual=0,needs=0,wants=0,save=0;
+  state.cats.forEach(function(c){
+    plan+=+c.plan||0; actual+=+c.actual||0;
+    if(c.group==="needs")needs+=+c.plan||0;
+    else if(c.group==="wants")wants+=+c.plan||0;
+    else save+=+c.plan||0;
+  });
+  var income=+state.income||0;
+  return {plan:plan,actual:actual,needs:needs,wants:wants,save:save+Math.max(income-actual,0),income:income,left:Math.max(income-actual,0),leftPlan:Math.max(income-plan,0)};
+}
+
+function renderCats(){
+  var body=$("expBody"); body.innerHTML="";
+  state.cats.forEach(function(c,i){
+    var tr=document.createElement("tr");
+    var rem=(+c.plan||0)-(+c.actual||0);
+    var used=(+c.plan||0)>0?Math.min(100,((+c.actual||0)/(+c.plan||0))*100):0;
+    tr.innerHTML="<td>"+escapeHtml(c.name)+"</td><td style='color:var(--muted)'>"+c.group+"</td>"+
+      "<td class='num'>$ <input type='number' min='0' step='5' data-i='"+i+"' data-f='plan' value='"+c.plan+"'></td>"+
+      "<td class='num'>$ <input type='number' min='0' step='5' data-i='"+i+"' data-f='actual' value='"+c.actual+"'></td>"+
+      "<td class='num hide-m' style='color:"+(rem<0?"var(--red)":"inherit")+"'>"+money(rem)+"</td>"+
+      "<td class='hide-m'><div class='bar'><i class='"+(used>100?"over":"")+"' style='width:"+used+"%'></i></div></td>";
+    body.appendChild(tr);
+  });
+  body.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var c=state.cats[+inp.getAttribute("data-i")];
+      c[inp.getAttribute("data-f")]=parseFloat(inp.value)||0;
+      update(); persist();
+    });
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
+
+function donut(needs,wants,save,total){
+  var svg=$("donut"); if(!svg)return;
+  if(total<=0){svg.innerHTML="<circle cx='90' cy='90' r='70' fill='none' stroke='#edf1ee' stroke-width='26'/>";return;}
+  var parts=[["#1a5c3f",needs],["#e8a33d",wants],["#7fb069",save]];
+  var r=70,cx=90,cy=90,circ=2*Math.PI*r,off=0,html="";
+  parts.forEach(function(p){
+    var frac=p[1]/total; if(frac<=0)return;
+    var len=frac*circ;
+    html+="<circle cx='"+cx+"' cy='"+cy+"' r='"+r+"' fill='none' stroke='"+p[0]+"' stroke-width='26' stroke-dasharray='"+Math.max(len-1.5,0)+" "+circ+"' stroke-dashoffset='"+(-off)+"' transform='rotate(-90 "+cx+" "+cy+")'/>";
+    off+=len;
+  });
+  html+="<text x='90' y='86' text-anchor='middle' font-size='22' font-weight='800' fill='#22302a'>"+pct((save/total)*100)+"</text><text x='90' y='106' text-anchor='middle' font-size='12' fill='#5c6b64'>saved</text>";
+  svg.innerHTML=html;
+}
+
+function renderBars(){
+  var box=$("bars"); box.innerHTML="";
+  var top=state.cats.slice().sort(function(a,b){return b.plan-a.plan}).slice(0,6);
+  var max=top.length?Math.max.apply(null,top.map(function(c){return +c.plan||0})) : 0;
+  top.forEach(function(c){
+    var row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:12px;margin:9px 0";
+    var w=max?Math.round(((+c.plan||0)/max)*100):0;
+    row.innerHTML="<div style='width:220px;min-width:150px'>"+escapeHtml(c.name)+"</div><div class='bar' style='flex:1'><i style='width:"+w+"%'></i></div><div style='width:80px;text-align:right;font-weight:700'>"+money(c.plan)+"</div>";
+    box.appendChild(row);
+  });
+}
+
+function renderGoals(){
+  var list=$("goalList"); list.innerHTML="";
+  state.goals.forEach(function(g,i){
+    var remaining=Math.max((+g.target||0)-(+g.saved||0),0);
+    var done=(+g.target||0)>0?Math.min(100,((+g.saved||0)/(+g.target||0))*100):0;
+    var months=(+g.monthly||0)>0?Math.ceil(remaining/(+g.monthly||0)):null;
+    var div=document.createElement("div"); div.className="goal";
+    div.innerHTML="<div class='top'><span>"+escapeHtml(g.name)+"</span><span>"+money(g.saved)+" of "+money(g.target)+" · "+Math.round(done)+"%</span></div>"+
+      "<div class='meta'>"+(months===null?"Set a monthly amount to see the finish date.":(remaining<=0?"Goal reached — well done!":"About "+months+" month"+(months===1?"":"s")+" to go at the current pace."))+"</div>"+
+      "<div class='bar' style='margin-bottom:12px'><i style='width:"+done+"%'></i></div>"+
+      "<label>Target $ <input type='number' min='1' step='50' data-i='"+i+"' data-f='target' value='"+g.target+"'></label>"+
+      "<label>Saved $ <input type='number' min='0' step='50' data-i='"+i+"' data-f='saved' value='"+g.saved+"'></label>"+
+      "<label>Per month $ <input type='number' min='0' step='10' data-i='"+i+"' data-f='monthly' value='"+g.monthly+"'></label>";
+    list.appendChild(div);
+  });
+  list.querySelectorAll("input").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var g=state.goals[+inp.getAttribute("data-i")];
+      g[inp.getAttribute("data-f")]=parseFloat(inp.value)||0;
+      update(); persist();
+    });
+  });
+}
+
+function renderTrend(view){
+  var svg=$("trend"); if(!svg)return;
+  var data=view==="save"?TREND.save:TREND.spend;
+  var max=Math.max.apply(null,data)*1.15, W=640,H=220,pad=30,bw=56,gap=(W-pad*2-bw*6)/5;
+  var html="";
+  [0.25,0.5,0.75,1].forEach(function(f){
+    var y=H-30-(H-60)*f;
+    html+="<line x1='"+pad+"' y1='"+y+"' x2='"+(W-pad)+"' y2='"+y+"' stroke='#edf1ee'/><text x='6' y='"+(y+4)+"' font-size='11' fill='#5c6b64'>$"+Math.round(max*f).toLocaleString("en-US")+"</text>";
+  });
+  data.forEach(function(v,i){
+    var h=(H-60)*(v/max), x=pad+i*(bw+gap), y=H-30-h;
+    html+="<rect x='"+x+"' y='"+y+"' width='"+bw+"' height='"+h+"' rx='5' fill='"+(view==="save"?"#1a5c3f":"#e8a33d")+"'/><text x='"+(x+bw/2)+"' y='"+(H-12)+"' text-anchor='middle' font-size='12' fill='#5c6b64'>"+TREND.months[i]+"</text><text x='"+(x+bw/2)+"' y='"+(y-6)+"' text-anchor='middle' font-size='12' font-weight='700' fill='#22302a'>$"+v.toLocaleString("en-US")+"</text>";
+  });
+  svg.innerHTML=html;
+}
+
+function update(){
+  var s=sums();
+  $("dIncome").textContent=money(s.income);
+  $("dSpend").textContent=money(s.plan);
+  $("dSpendPct").textContent=pct(s.income? (s.plan/s.income)*100 : 0)+" of income";
+  $("dSave").textContent=money(s.left);
+  $("dSaveRate").textContent=pct(s.income? (s.left/s.income)*100 : 0)+" savings rate";
+  $("dHealth").textContent=s.left>=0?"On track":"Over budget";
+  $("dHealthCard").className="card "+(s.left>=0?"good":"bad");
+  $("dHealthSub").textContent="Needs "+pct(s.income?(s.needs/s.income)*100:0)+" · Wants "+pct(s.income?(s.wants/s.income)*100:0)+" · Save "+pct(s.income?(s.save/s.income)*100:0);
+  $("tIncome").textContent=money(s.income);
+  $("tPlan").textContent=money(s.plan);
+  $("tActual").textContent=money(s.actual);
+  $("tRemain").textContent=money(s.plan-s.actual);
+  $("tLeftPlan").textContent=money(s.leftPlan);
+  $("tLeft").textContent=money(s.left);
+  $("lgNeeds").textContent=money(s.needs)+" · "+pct(s.income?(s.needs/s.income)*100:0);
+  $("lgWants").textContent=money(s.wants)+" · "+pct(s.income?(s.wants/s.income)*100:0);
+  $("lgSave").textContent=money(s.save)+" · "+pct(s.income?(s.save/s.income)*100:0);
+  donut(s.needs,s.wants,Math.max(s.save,0),Math.max(s.needs+s.wants+s.save,1));
+  renderBars(); renderGoals(); renderTrend(currentView);
+}
+
+var currentView="spend";
+$("trendTabs").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  currentView=b.getAttribute("data-view");
+  $("trendTabs").querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b)});
+  renderTrend(currentView);
+});
+$("inIncome").addEventListener("input",function(){state.income=parseFloat(this.value)||0;update();persist();});
+$("btnReset").addEventListener("click",function(){
+  state={income:5200,cats:JSON.parse(JSON.stringify(DEFAULT_CATS)),goals:JSON.parse(JSON.stringify(DEFAULT_GOALS))};
+  $("inIncome").value=5200; renderCats(); update(); persist();
+});
+$("btnClear").addEventListener("click",function(){
+  state.cats.forEach(function(c){c.plan=0;c.actual=0;}); renderCats(); update(); persist();
+});
+$("btnPrint").addEventListener("click",function(){window.print();});
+$("btnAddCat").addEventListener("click",function(){
+  var f=$("addCatForm"); f.style.display=f.style.display==="none"?"block":"none";
+});
+$("btnAddConfirm").addEventListener("click",function(){
+  var name=$("newCatName").value.trim(); if(!name){$("newCatName").focus();return;}
+  state.cats.push({name:name,group:$("newCatGroup").value,plan:parseFloat($("newCatAmt").value)||0,actual:parseFloat($("newCatAmt").value)||0});
+  $("newCatName").value=""; $("addCatForm").style.display="none"; renderCats(); update(); persist();
+});
+$("btnAddGoal").addEventListener("click",function(){
+  var f=$("addGoalForm"); f.style.display=f.style.display==="none"?"block":"none";
+});
+$("btnGoalConfirm").addEventListener("click",function(){
+  var name=$("newGoalName").value.trim(); if(!name){$("newGoalName").focus();return;}
+  state.goals.push({name:name,target:parseFloat($("newGoalTarget").value)||1000,saved:parseFloat($("newGoalSaved").value)||0,monthly:parseFloat($("newGoalMonthly").value)||0});
+  $("newGoalName").value=""; $("addGoalForm").style.display="none"; renderGoals(); update(); persist();
+});
+document.querySelectorAll(".cut").forEach(function(cb){
+  cb.addEventListener("change",function(){
+    var total=0;
+    document.querySelectorAll(".cut:checked").forEach(function(x){total+=parseFloat(x.getAttribute("data-amt"))||0});
+    $("cutTotal").textContent=money(total);
+  });
+});
+renderCats();
+update();
+})();
+</script>
+</body>
+</html>

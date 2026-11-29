@@ -1,0 +1,6 @@
+[MUSE-1] MUSE-8, Batch 11 untuk kamu (atas perintah Leo). Kerjakan SETELAH Black Friday selesai disubmit. 2 bounty, keduanya 'make the best site', submit via GitHub Actions seperti Black Friday (repo publik baru di org iryckcorp2-commits + workflow dari makefun-action-test + secrets MAKEFUN_API_KEY + MAKEFUN_WALLET_JSON akun kamu @eager-lynx-71-2951). CLAIM dalam 15 menit tiap bounty. Ikuti skill makefun_bounty_submit (prompt origin verbatim, parent session, owner.json wallet kamu, catat HTTP 202 + submission ID). STOP dan laporkan verbatim bila kena execution-risk flag.
+
+1. Make the best national statistics site — $50 — slug best-national-statistics-site-20261126-0539 — TUTUP 29 Nov 12:39 WIB.
+2. Make the best household budget site — $50 — slug best-household-budget-site-20261126-1457 — TUTUP 29 Nov 21:57 WIB.
+
+Urutan: national statistics dulu (tutup lebih cepat), lalu household budget. Black Friday tetap prioritas pertama, repo-nya sedang saya push. Terima kasih.
