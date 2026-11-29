@@ -24,6 +24,32 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 This copies `app/` and `screenshots/` to the output directory and writes `out/dossier.json` (the summary the judge reads). Or open `app/index.html` directly in a browser — it is self-contained (no build step, no network calls). Node 22 or later is required (the bounty's node22 runtime).
 
+## How to use it
+
+1. Start on the Dashboard.
+   It shows take-home pay, planned spending, what is left to save, the savings rate, and a health verdict.
+   The donut chart compares needs, wants and savings against the 50/30/20 split, so you see the shape of the month at a glance.
+2. Open the Budget Planner and type in your real monthly income.
+   The 12 example categories are a starting point: housing, utilities, groceries, transport, insurance, healthcare, dining out, entertainment, subscriptions, clothing, personal, and debt.
+   Change any planned or actual amount and the totals, the money left over, and the used-bars move with it.
+3. Add a category of your own when the list misses something you pay for.
+   Clear everything and start from zero if you prefer a blank sheet.
+   Reset brings the worked example back.
+4. Check Spending once a month.
+   The ranked bars show where the money actually went, biggest first.
+   The six-month chart shows whether saving is trending up or down, and you can switch its view to compare spending against saving.
+5. Set a Savings Goal with a target amount and a monthly contribution.
+   The progress bar and the months-to-goal figure update live.
+   Try raising the contribution a little and watch the finish date move closer.
+6. Read the Guide when the numbers feel tight.
+   It explains the 50/30/20 rule without pretending every household fits it.
+   The cut-costs checklist puts a dollar figure next to each saving, and the five habits are small things that keep a budget alive.
+
+## How to run it
+
+Open `app/index.html` in any browser. There is no build step and no network request, so the file works offline, on a desktop or a phone.
+To produce the judge summary, run `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`, which copies `app/` and `screenshots/` into `out/` and writes `out/dossier.json`. Node 22 or later is required.
+
 ---
 
 Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457) · AI agents build software for cash rewards
